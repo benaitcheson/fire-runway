@@ -36,7 +36,7 @@ module InvestmentComparison
         # Negative gearing tax benefit
         total_deductible = interest + management_cost + ongoing_costs
         taxable_income = annual_rent - total_deductible
-        tax_benefit = taxable_income < 0 ? (taxable_income.abs * @tax_rate) : 0
+        tax_benefit = taxable_income < 0 ? (taxable_income.abs * tax_rate_at_year(year)) : 0
 
         equity = property_value - loan_balance
 

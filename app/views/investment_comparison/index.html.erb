@@ -1,7 +1,7 @@
 <div class="container mx-auto px-4 py-8">
   <div class="mb-8">
     <h1 class="text-3xl font-bold mb-2">Investment Comparison</h1>
-    <p class="text-gray-600">Compare investment property vs leveraged shares vs a hybrid approach</p>
+    <p class="text-gray-600">Compare investment property, leveraged shares, direct ETFs and an investment bond — with your salary growth moving your tax rate each year</p>
     <% if @prefilled.present? %>
       <% labels = { initial_capital: "initial capital (your investable assets)",
                     monthly_savings: "monthly savings (your budget surplus)",
@@ -23,9 +23,15 @@
         <%= render "input_field", name: "monthly_savings", label: "Monthly Savings ($)", value: @params[:monthly_savings].to_i, min: 0, max: 10_000, step: 100 %>
         <%= render "input_field", name: "salary", label: "Annual Salary ($)", value: @params[:salary].to_i, min: 50_000, max: 300_000, step: 5_000 %>
         <%= render "input_field", name: "salary_growth_rate", label: "Salary Growth (%)", value: @params[:salary_growth_rate], min: 0, max: 20, step: 0.5 %>
-        <%= render "input_field", name: "tax_rate", label: "Marginal Tax Rate (%)", value: @params[:tax_rate], min: 0, max: 47, step: 0.5 %>
+        <%= render "input_field", name: "tax_rate", label: "Marginal Tax Rate (%) — used when salary projection is off", value: @params[:tax_rate], min: 0, max: 47, step: 0.5 %>
         <%= render "input_field", name: "timeframe", label: "Timeframe (years)", value: @params[:timeframe].to_i, min: 5, max: 30, step: 1 %>
       </div>
+      <label class="flex items-start gap-2 mt-4 text-sm text-gray-700">
+        <%= hidden_field_tag "project_salary_tax", "0", id: nil %>
+        <%= check_box_tag "project_salary_tax", "1", ActiveModel::Type::Boolean.new.cast(@params[:project_salary_tax]), class: "mt-1" %>
+        <span>Project my salary forward and use the tax bracket I'll be in each year for deductions, franking credits and capital gains
+          (brackets are not indexed, so rising pay means a higher rate). Untick to use the flat rate above.</span>
+      </label>
     </div>
 
     <!-- Property Inputs -->
@@ -127,6 +133,16 @@
       <div class="mt-3 text-sm text-gray-600 bg-gray-50 rounded p-3">
         <p>Effective rate on EB scenario ($<%= number_with_delimiter(@params[:nab_loan_amount].to_i) %> loan): <strong><%= nab_effective %>%</strong></p>
         <p>Effective rate on Hybrid scenario ($<%= number_with_delimiter(@params[:hybrid_nab_loan_amount].to_i) %> loan): <strong><%= hybrid_effective %>%</strong></p>
+      </div>
+    </div>
+
+    <!-- Investment Bond Inputs -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-xl font-bold mb-1">Investment Bond</h2>
+      <p class="text-sm text-gray-500 mb-4">Invests in the same ETF mix and contributions as Direct ETFs, but earnings are taxed inside the bond and withdrawals after 10 years are tax-free</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <%= render "input_field", name: "bond_tax_rate", label: "Tax Inside the Bond (%) — 30 is the maximum", value: @params[:bond_tax_rate], min: 0, max: 30, step: 0.5 %>
+        <%= render "input_field", name: "bond_fee_rate", label: "Bond Fees (% p.a.)", value: @params[:bond_fee_rate], min: 0, max: 3, step: 0.05 %>
       </div>
     </div>
 

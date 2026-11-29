@@ -65,7 +65,7 @@ module InvestmentComparison
         # Tax benefit from negative gearing across all properties
         total_deductible = total_interest + (total_rent * @management_fee_pct) + (total_value * @annual_costs_pct)
         taxable = total_rent - total_deductible
-        tax_benefit = taxable < 0 ? (taxable.abs * @tax_rate) : 0
+        tax_benefit = taxable < 0 ? (taxable.abs * tax_rate_at_year(year)) : 0
 
         # Can we buy another property?
         # Need: usable equity (80% of total equity) OR savings pool covers deposit + stamp duty

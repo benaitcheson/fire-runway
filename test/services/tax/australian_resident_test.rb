@@ -104,5 +104,13 @@ module Tax
       assert_equal 39.0, AustralianResident.marginal_rate(150_000)
       assert_equal 47.0, AustralianResident.marginal_rate(250_000)
     end
+
+    test "income_tax_and_levy is income tax after LITO plus Medicare, nothing more" do
+      income = 100_000
+      expected = AustralianResident.tax_on(income) - AustralianResident.lito(income) +
+                 AustralianResident.medicare_levy(income)
+      assert_in_delta expected, AustralianResident.income_tax_and_levy(income), 0.001
+      assert_equal 0.0, AustralianResident.income_tax_and_levy(-5)
+    end
   end
 end

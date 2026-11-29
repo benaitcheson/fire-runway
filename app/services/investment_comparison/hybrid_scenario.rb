@@ -90,7 +90,7 @@ module InvestmentComparison
           # Negative gearing
           deductible = prop_interest + management + ongoing
           taxable = property_rent - deductible
-          property_tax_benefit = taxable < 0 ? (taxable.abs * @tax_rate) : 0
+          property_tax_benefit = taxable < 0 ? (taxable.abs * tax_rate_at_year(year)) : 0
 
           net_property_cost = property_costs - property_rent
           cumulative_invested += [net_property_cost, 0].max
@@ -105,7 +105,7 @@ module InvestmentComparison
         # NAB tax benefit
         franking_credits = nab_dividends * 0.70 * (0.30 / 0.70)
         nab_net_taxable = (nab_dividends + franking_credits) - nab_interest
-        nab_tax_benefit = nab_net_taxable < 0 ? (nab_net_taxable.abs * @tax_rate) : franking_credits
+        nab_tax_benefit = nab_net_taxable < 0 ? (nab_net_taxable.abs * tax_rate_at_year(year)) : franking_credits
 
         # Combined totals
         total_asset_value = nab_value + property_value

@@ -82,6 +82,13 @@ module Tax
         )
       end
 
+      # Income tax after LITO plus Medicare levy — no surcharge or HELP, which
+      # depend on facts (cover, debt) the projections don't know.
+      def income_tax_and_levy(income)
+        income = [income.to_f, 0.0].max
+        [tax_on(income) - lito(income), 0.0].max + medicare_levy(income)
+      end
+
       def tax_on(income)
         tax = 0.0
         lower = 0

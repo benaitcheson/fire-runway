@@ -44,4 +44,30 @@ class InvestmentComparisonControllerTest < ActionDispatch::IntegrationTest
     get investment_comparison_url
     assert_response :success
   end
+
+  test "renders the bond, direct ETF and salary projection sections" do
+    get investment_comparison_url
+    assert_response :success
+    assert_match "Investment Bond", response.body
+    assert_match "Direct ETFs", response.body
+    assert_match "Salary Projection", response.body
+    assert_match(/name="bond_tax_rate"/, response.body)
+  end
+
+  test "calculate honours the salary projection checkbox" do
+    base = { initial_capital: 50_000, monthly_savings: 1_000, salary: 120_000, salary_growth_rate: 8,
+             tax_rate: 20, timeframe: 15, property_price: 600_000, property_interest_rate: 6,
+             property_rental_yield: 4, property_growth_rate: 5, nab_loan_amount: 100_000,
+             nab_interest_rate: 7, nab_small_loan_premium: 2, nab_loan_term: 10,
+             hybrid_property_year: 3, hybrid_nab_loan_amount: 75_000, max_properties: 3,
+             bond_tax_rate: 30, bond_fee_rate: 1, etf_return_rate: 7, etf_dividend_yield: 3 }
+
+    post investment_comparison_calculate_url, params: base.merge(project_salary_tax: "1"), as: :turbo_stream
+    assert_response :success
+    assert_match "Your salary grows each year", response.body
+
+    post investment_comparison_calculate_url, params: base.merge(project_salary_tax: "0"), as: :turbo_stream
+    assert_response :success
+    assert_match "Salary projection is off", response.body
+  end
 end

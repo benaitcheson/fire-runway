@@ -90,6 +90,9 @@ class InvestmentComparisonController < ApplicationController
       hybrid_property_year: rand(2..5),
       hybrid_nab_loan_amount: rand(2..6) * 25_000,
       max_properties: 5,
+      bond_tax_rate: 30.0,
+      bond_fee_rate: 1.0,
+      project_salary_tax: true,
       etfs: default_etfs
     }
   end
@@ -116,6 +119,7 @@ class InvestmentComparisonController < ApplicationController
       :etf_return_rate, :etf_dividend_yield,
       :hybrid_property_year, :hybrid_nab_loan_amount,
       :max_properties,
+      :bond_tax_rate, :bond_fee_rate, :project_salary_tax,
       etfs: [ :name, :allocation, :capital_return, :dividend_yield ]
     )
 
@@ -144,9 +148,14 @@ class InvestmentComparisonController < ApplicationController
     %i[initial_capital monthly_savings salary salary_growth_rate tax_rate timeframe
        property_price property_interest_rate property_rental_yield property_growth_rate
        nab_loan_amount nab_interest_rate nab_small_loan_premium nab_loan_term
-       hybrid_property_year hybrid_nab_loan_amount max_properties].each do |key|
+       hybrid_property_year hybrid_nab_loan_amount max_properties
+       bond_tax_rate bond_fee_rate].each do |key|
       result[key] = result[key].to_f if result[key]
     end
+
+    # Absent means the default (on); the form always sends 0 or 1.
+    result[:project_salary_tax] =
+      result.key?(:project_salary_tax) ? ActiveModel::Type::Boolean.new.cast(result[:project_salary_tax]) : true
 
     result
   end

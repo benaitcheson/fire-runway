@@ -13,13 +13,96 @@
 
 <!-- Equity Growth Chart -->
 <div class="bg-white rounded-lg shadow p-6 mb-6">
-  <h2 class="text-xl font-bold mb-4">Equity Growth Over Time</h2>
+  <h2 class="text-xl font-bold mb-1">Equity Growth Over Time</h2>
+  <p class="text-sm text-gray-500 mb-4">Direct ETFs and Investment Bond equity are after tax; property and NAB figures are before selling costs and capital gains tax.</p>
   <%= line_chart results[:chart_data].map { |s| { name: s[:name], data: s[:data] } },
     prefix: "$",
     thousands: ",",
     height: "400px",
     colors: results[:chart_data].map { |s| s[:color] },
     library: { scales: { y: { ticks: { callback: "function(value) { return '$' + value.toLocaleString(); }" } } } } %>
+</div>
+
+<!-- Investment bond vs the same ETFs held directly -->
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+  <h2 class="text-xl font-bold mb-1">Investment Bond vs Direct ETFs</h2>
+  <p class="text-sm text-gray-500 mb-4">Same contributions and returns. Equity is after the tax you would pay if you cashed out that year, so the gap is what the bond's tax treatment is worth (or costs, once fees and the 30% internal tax bite early on).</p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b-2 text-gray-600">
+          <th class="text-left py-2 px-3">Year</th>
+          <th class="text-right py-2 px-3">Bond equity</th>
+          <th class="text-right py-2 px-3">Direct ETF equity</th>
+          <th class="text-right py-2 px-3">Bond advantage</th>
+          <th class="text-right py-2 px-3">Bond tax + fees to date</th>
+          <th class="text-right py-2 px-3">ETF tax if sold</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% results[:bond_vs_etf].select { |r| [5, 8, 9, 10, 11, 15, 20, 25, 30].include?(r[:year]) || r[:year] == results[:bond_vs_etf].last[:year] }.each do |row| %>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="py-2 px-3 font-medium">Year <%= row[:year] %></td>
+            <td class="text-right py-2 px-3"><%= number_to_currency(row[:bond_equity], precision: 0) %></td>
+            <td class="text-right py-2 px-3"><%= number_to_currency(row[:etf_equity], precision: 0) %></td>
+            <td class="text-right py-2 px-3 font-semibold <%= row[:difference] >= 0 ? 'text-green-600' : 'text-red-500' %>"><%= number_to_currency(row[:difference], precision: 0) %></td>
+            <td class="text-right py-2 px-3 text-gray-500"><%= number_to_currency(row[:bond_tax], precision: 0) %></td>
+            <td class="text-right py-2 px-3 text-gray-500"><%= number_to_currency(row[:etf_tax], precision: 0) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Salary projection and the tax offsets it drives -->
+<% projection = results[:salary_projection] %>
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+  <h2 class="text-xl font-bold mb-1">Salary Projection &amp; Tax Offsets</h2>
+  <p class="text-sm text-gray-500 mb-4">
+    <% if projection[:projecting] %>
+      Your salary grows each year and the tax rate follows the bracket you land in (current brackets, not indexed). Each strategy's tax offset below is valued at that year's rate.
+    <% else %>
+      Salary projection is off, so every year uses the flat tax rate. Turn it on in Your Situation to see rates move with your pay.
+    <% end %>
+  </p>
+  <%= line_chart [
+        { name: "Salary", data: projection[:rows].to_h { |r| ["Year #{r[:year]}", r[:salary]] } },
+        { name: "After-tax income", data: projection[:rows].to_h { |r| ["Year #{r[:year]}", r[:net_income]] } }
+      ], prefix: "$", thousands: ",", height: "260px", colors: ["#6366f1", "#10b981"] %>
+  <details class="mt-4">
+    <summary class="cursor-pointer font-semibold py-2">Year-by-year salary, tax rate and offsets</summary>
+    <div class="overflow-x-auto mt-2">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b-2 text-gray-600">
+            <th class="text-left py-2 px-2">Year</th>
+            <th class="text-right py-2 px-2">Salary</th>
+            <th class="text-right py-2 px-2">Tax rate</th>
+            <th class="text-right py-2 px-2">Tax + Medicare</th>
+            <th class="text-right py-2 px-2">After-tax</th>
+            <% results[:scenarios].each do |s| %>
+              <th class="text-right py-2 px-2" style="color: <%= s[:color] %>"><%= s[:name] %> offset</th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% projection[:rows].each do |row| %>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="py-1 px-2"><%= row[:year] %></td>
+              <td class="text-right py-1 px-2"><%= number_to_currency(row[:salary], precision: 0) %></td>
+              <td class="text-right py-1 px-2"><%= row[:marginal_rate] %>%</td>
+              <td class="text-right py-1 px-2 text-red-500"><%= number_to_currency(row[:tax], precision: 0) %></td>
+              <td class="text-right py-1 px-2"><%= number_to_currency(row[:net_income], precision: 0) %></td>
+              <% row[:offsets].each do |o| %>
+                <td class="text-right py-1 px-2 text-blue-600"><%= number_to_currency(o[:tax_benefit], precision: 0) %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </div>
 
 <!-- Milestone Comparison -->
@@ -68,6 +151,9 @@
       <summary class="cursor-pointer font-semibold text-lg py-2" style="color: <%= scenario[:color] %>">
         <%= scenario[:name] %>
       </summary>
+      <% Array(scenario[:notes]).each do |note| %>
+        <p class="text-sm text-gray-500 mt-1"><%= note %></p>
+      <% end %>
       <div class="overflow-x-auto mt-2">
         <table class="w-full text-sm">
           <thead>

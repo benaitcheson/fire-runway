@@ -62,7 +62,7 @@ module InvestmentComparison
         gross_dividends = dividends + franking_credits
         net_taxable = gross_dividends - interest
         if net_taxable < 0
-          tax_benefit = net_taxable.abs * @tax_rate
+          tax_benefit = net_taxable.abs * tax_rate_at_year(year)
         else
           tax_benefit = franking_credits # franking credits offset tax
         end
